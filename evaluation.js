@@ -15,6 +15,9 @@
       editorHint: "Saved automatically in this browser. Ctrl+Enter submits.",
       submit: "Submit",
       grading: "Grading…",
+      queued: "Waiting in line… (position {position})",
+      gradingTest: "Grading test {current} of {total}…",
+      jobLost: "The grader restarted before your result was ready. Please submit again.",
       results: "Results",
       placeholder: "Submit your code to see how it does on every test.",
       points: "points",
@@ -50,6 +53,9 @@
       editorHint: "Automatski se sprema u ovom pregledniku. Ctrl+Enter predaje.",
       submit: "Predaj",
       grading: "Ocjenjivanje…",
+      queued: "Čeka u redu… (mjesto {position})",
+      gradingTest: "Ocjenjuje se test {current} od {total}…",
+      jobLost: "Ocjenjivač se ponovno pokrenuo prije rezultata. Molim pošalji ponovno.",
       results: "Rezultati",
       placeholder: "Predaj kod da vidiš kako prolazi na svakom testu.",
       points: "bodova",
@@ -225,8 +231,9 @@
     $("resultsPlaceholder").classList.add("hidden");
     $("resultsBox").classList.add("hidden");
     setRunning(true);
+    $("runningText").textContent = t("grading");
     try {
-      const result = await Api.apiRequest("/api/run_tests", { method: "POST", body: { code, ...task } });
+      const result = await gradeInBackground({ code, ...task });
       if (!result || result.success === false) {
         throw new Error((result && result.error) || "Grading failed.");
       }
@@ -236,6 +243,50 @@
       showError(Api.getFriendlyErrorMessage(error));
     } finally {
       setRunning(false);
+    }
+  }
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  // The server queues the submission and answers at once; we ask for the status until
+  // it's done, so long gradings never hit the tunnel's time limit.
+  async function gradeInBackground(body) {
+    let job;
+    try {
+      job = await Api.apiRequest("/api/grade", { method: "POST", body });
+    } catch (error) {
+      // A server that doesn't know /api/grade yet: grade the old way.
+      if (Api.getFriendlyErrorMessage(error) === "Not found") {
+        return Api.apiRequest("/api/run_tests", { method: "POST", body });
+      }
+      throw error;
+    }
+
+    const deadline = Date.now() + 20 * 60 * 1000;
+    let failures = 0;
+    while (Date.now() < deadline) {
+      showJobState(job);
+      if (job.status === "done") return job.result;
+      if (job.status === "error") throw new Error(job.error || "Grading failed.");
+      await sleep(1500);
+      try {
+        job = await Api.apiRequest(`/api/grade/${encodeURIComponent(job.job_id)}`, { cache: "no-store" });
+        failures = 0;
+      } catch (error) {
+        if (/unknown or has expired/.test(Api.getFriendlyErrorMessage(error))) {
+          throw new Error(t("jobLost"));
+        }
+        if (++failures >= 10) throw error; // the connection is really gone
+      }
+    }
+    throw new Error(t("jobLost"));
+  }
+
+  function showJobState(job) {
+    if (job.status === "queued") {
+      $("runningText").textContent = t("queued", { position: job.position || 1 });
+    } else if (job.status === "running") {
+      $("runningText").textContent = t("gradingTest", { current: job.current_test || 1, total: job.total_tests });
     }
   }
 
