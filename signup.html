@@ -552,9 +552,15 @@ function applyTheme() {
     lucide.createIcons();
 }
 
+function escapeHtml(value) {
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 function showMessage(message, type = "error") {
     document.getElementById("warning").innerHTML =
-        `<div class="message ${type}"><span>${type === "success" ? "✓" : "!"}</span><span>${message}</span></div>`;
+        `<div class="message ${type === "success" ? "success" : "error"}"><span>${type === "success" ? "✓" : "!"}</span><span>${escapeHtml(message)}</span></div>`;
 }
 
 function clearMessage() {
@@ -590,7 +596,7 @@ function renderGroupOptions() {
 
     select.innerHTML = availableGroups.map((group) => {
         const label = group.is_fallback ? t("placeholderGroupDefault") : group.name;
-        return `<option value="${group.id}" ${selectedValue === String(group.id) ? "selected" : ""}>${label}</option>`;
+        return `<option value="${escapeHtml(group.id)}" ${selectedValue === String(group.id) ? "selected" : ""}>${escapeHtml(label)}</option>`;
     }).join("");
 
     if (!select.value) {

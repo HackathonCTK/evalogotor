@@ -383,7 +383,7 @@ function goHome() {
 
 function showMessage(message, type = "error") {
     document.getElementById("warning").innerHTML =
-        `<div class="message ${type}"><span>${type === "error" ? "!" : "i"}</span><span>${message}</span></div>`;
+        `<div class="message ${type === "error" ? "error" : "info"}"><span>${type === "error" ? "!" : "i"}</span><span>${String(message == null ? "" : message).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span></div>`;
 }
 
 function clearMessage() {
