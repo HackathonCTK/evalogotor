@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EVALOGOTOR</title>
+  <script>
+    // Old share links looked like /evaluation/<competition>/<year>/<level>/<task>
+    // (or /e/...). GitHub Pages can't rewrite those, so forward them here.
+    (function () {
+      var path = window.location.pathname;
+      var m = path.match(/^(.*?)\/(?:evaluation|e)\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)\/?$/);
+      if (m) {
+        var base = m[1] + "/";
+        var q = new URLSearchParams({
+          competition: decodeURIComponent(m[2]), year: decodeURIComponent(m[3]),
+          level: decodeURIComponent(m[4]), task: decodeURIComponent(m[5])
+        });
+        window.location.replace(base + "evaluation.html?" + q.toString());
+      }
+    })();
+  </script>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f8fafc; color: #0f172a; }
+    @media (prefers-color-scheme: dark) { body { background: #0f172a; color: #e2e8f0; } }
+    a { color: #2563eb; }
+  </style>
+</head>
+<body>
+  <main style="text-align:center">
+    <h1>Stranica nije pronađena</h1>
+    <p>Page not found. <a id="home" href="/">Back to EVALOGOTOR</a></p>
+  </main>
+  <script>
+    // On <user>.github.io/<repo>/ the site lives under /<repo>/, not at the domain root.
+    if (/\.github\.io$/.test(location.hostname)) {
+      var seg = location.pathname.split("/")[1];
+      if (seg) document.getElementById("home").href = "/" + seg + "/";
+    }
+  </script>
+</body>
+</html>

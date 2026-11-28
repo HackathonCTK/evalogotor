@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVALOGOTOR - Evaluate</title>
+  <script src="theme-preload.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: "class" };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="config.js"></script>
+  <script src="api-client.js"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/mode/simple.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/comment/comment.min.js"></script>
+
+  <style>
+    .highlight {
+      font-weight: bold;
+      font-size: 1.25rem;
+      color: rgb(57, 220, 57);
+    }
+    #langSelect option { color: #111827; background: #fff; }
+    .dark #langSelect option { color: #fff; background: #1f2937; }
+    .CodeMirror {
+      height: 26rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      border-radius: 0.75rem;
+    }
+    .light .CodeMirror { border: 1px solid #d1d5db; }
+    .dark .CodeMirror { border: 1px solid #4b5563; }
+    .result-image {
+      image-rendering: pixelated;
+      background: #fff;
+    }
+  </style>
+  <script src="navbar.js" defer></script>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col transition-colors" id="body">
+  <header class="flex items-center justify-between px-6 py-4 shadow-sm bg-white" id="navbar">
+    <div class="flex items-center group cursor-pointer" onclick="location.href='index.html'">
+      <span class="font-bold text-xl text-blue-600 group-hover:text-[rgb(57,220,57)]">EVA</span><span class="highlight group-hover:text-[rgb(57,220,57)]">LOGO</span><span class="font-bold text-xl text-blue-600 group-hover:text-[rgb(57,220,57)]">TOR</span>
+    </div>
+    <nav class="flex items-center space-x-4">
+      <button class="flex items-center space-x-1 rounded-xl px-3 py-1 text-gray-500 hover:text-blue-600 hover:bg-gray-100" onclick="location.href='index.html'">
+        <i data-lucide="home" class="w-4 h-4"></i> <span id="home">Home</span>
+      </button>
+      <button class="flex items-center space-x-1 rounded-xl px-3 py-1 text-gray-500 hover:text-blue-600 hover:bg-gray-100" onclick="location.href='tasks.html'">
+        <i data-lucide="tags" class="w-4 h-4"></i> <span id="tasksNav">Tasks</span>
+      </button>
+      <button class="flex items-center space-x-1 rounded-xl px-3 py-1 text-gray-500 hover:text-blue-600 hover:bg-gray-100" onclick="location.href='scoreboard.html'">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> <span id="scoreboard">Scoreboard</span>
+      </button>
+      <button id="loginBtn" class="rounded-xl flex items-center bg-white text-gray-900 hover:bg-gray-100 border border-gray-300 px-3 py-1" onclick="location.href='login.html'">
+        <i data-lucide="user" class="w-4 h-4 mr-1"></i> <span id="login">Login</span>
+      </button>
+      <button id="themeToggle" class="rounded-xl flex items-center bg-white text-gray-900 hover:bg-gray-100 border border-gray-300 px-3 py-1">
+        <i id="themeIcon" data-lucide="moon" class="w-4 h-4 mr-1"></i> <span id="themeLabel">Dark</span>
+      </button>
+      <div class="flex items-center rounded-xl px-2 py-1 border border-gray-300 bg-white">
+        <i data-lucide="globe" class="w-4 h-4 mr-1"></i>
+        <select id="langSelect" class="bg-transparent focus:outline-none text-gray-900">
+          <option value="en">EN</option>
+          <option value="de">DE</option>
+          <option value="it">IT</option>
+          <option value="hr">HR</option>
+          <option value="fr">FR</option>
+          <option value="ru">RU</option>
+        </select>
+      </div>
+    </nav>
+  </header>
+
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Task -->
+    <section class="bg-white dark:bg-gray-800 rounded-2xl shadow-md p-6 border border-gray-200 dark:border-gray-700">
+      <a id="backLink" href="tasks.html" class="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 hover:text-blue-600">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> <span id="backToTasks">Back to tasks</span>
+      </a>
+      <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 id="taskTitle" class="text-2xl font-bold">…</h1>
+          <p id="taskMeta" class="text-gray-500 dark:text-gray-400"></p>
+        </div>
+        <div class="flex gap-6 text-sm">
+          <div>
+            <div id="maxPointsLabel" class="text-gray-500 dark:text-gray-400">Max points</div>
+            <div id="maxPoints" class="text-xl font-bold text-blue-600">…</div>
+          </div>
+          <div id="bestBox" class="hidden">
+            <div id="bestLabel" class="text-gray-500 dark:text-gray-400">Your best</div>
+            <div id="bestPoints" class="text-xl font-bold"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <!-- Editor -->
+      <section class="bg-white dark:bg-gray-800 rounded-2xl shadow-md p-6 border border-gray-200 dark:border-gray-700 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="codeTitle" class="text-lg font-semibold">Your code</h2>
+          <button id="clearBtn" class="text-sm rounded-xl px-3 py-1 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700">Clear</button>
+        </div>
+        <div id="editor"></div>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p id="editorHint" class="text-sm text-gray-500 dark:text-gray-400">Saved automatically in this browser. Ctrl+Enter submits.</p>
+          <button id="submitBtn" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold px-5 py-2">
+            <i data-lucide="play" class="w-4 h-4"></i> <span id="submitText">Submit</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="bg-white dark:bg-gray-800 rounded-2xl shadow-md p-6 border border-gray-200 dark:border-gray-700">
+        <h2 id="resultsTitle" class="text-lg font-semibold mb-3">Results</h2>
+
+        <p id="resultsPlaceholder" class="text-gray-500 dark:text-gray-400">Submit your code to see how it does on every test.</p>
+
+        <div id="runningBox" class="hidden flex items-center gap-3 text-gray-600 dark:text-gray-300">
+          <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-blue-600"></i>
+          <span id="runningText">Grading…</span>
+          <span id="runningTime" class="ml-auto tabular-nums text-sm"></span>
+        </div>
+
+        <div id="errorBox" class="hidden rounded-xl border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 p-4"></div>
+
+        <div id="resultsBox" class="hidden space-y-4">
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <span id="scoreValue" class="text-3xl font-bold">0</span>
+              <span class="text-gray-500 dark:text-gray-400">/ <span id="scoreMax">0</span> <span id="pointsWord">points</span></span>
+            </div>
+            <div id="testsSummary" class="text-sm text-gray-500 dark:text-gray-400"></div>
+          </div>
+          <div class="h-2 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+            <div id="scoreBar" class="h-full bg-blue-600" style="width:0%"></div>
+          </div>
+          <p id="savedNote" class="text-sm text-gray-500 dark:text-gray-400"></p>
+          <div id="testList" class="space-y-3"></div>
+
+          <div id="reviewBox" class="hidden rounded-xl border border-gray-200 dark:border-gray-700 p-4 space-y-2">
+            <h3 id="reviewTitle" class="font-semibold">Think the grader is wrong?</h3>
+            <p id="reviewHint" class="text-sm text-gray-500 dark:text-gray-400"></p>
+            <textarea id="reviewReason" rows="2" maxlength="1000" class="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-transparent p-2 text-sm"></textarea>
+            <div class="flex items-center gap-3">
+              <button id="reviewBtn" class="rounded-xl border border-gray-300 dark:border-gray-600 px-3 py-1 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-60 disabled:cursor-not-allowed">Request admin review</button>
+              <span id="reviewStatus" class="text-sm text-gray-500 dark:text-gray-400"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="task-browser.js"></script>
+  <script src="evaluation.js"></script>
+</body>
+</html>

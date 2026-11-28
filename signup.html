@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVALOGOTOR - Sign Up</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="config.js"></script>
+  <script src="api-client.js"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background-color: rgb(17, 24, 39);
+        color: rgb(200, 200, 200);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        transition: all 0.3s ease;
+    }
+
+    body.light {
+        background-color: rgb(245, 245, 245);
+        color: #000000;
+    }
+
+    .container {
+        background-color: rgb(31, 41, 55);
+        border-radius: 20px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        padding: 56px;
+        text-align: center;
+        width: min(92%, 840px);
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    body.light .container {
+        background-color: #f0f0f0;
+        color: #000;
+    }
+
+    h1 {
+        font-size: 3em;
+        margin-top: 32px;
+        margin-bottom: 32px;
+    }
+
+    .input-container {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        margin-top: 18px;
+        gap: 12px;
+    }
+
+    .honeypot-field {
+        position: absolute;
+        left: -10000px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    label {
+        font-size: 1.1em;
+        min-width: 150px;
+        text-align: right;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="email"] {
+        font-size: 1em;
+        padding: 10px;
+        border: 2px solid rgb(17, 24, 39);
+        border-radius: 5px;
+        width: min(80%, 320px);
+        background-color: rgb(55, 65, 81);
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+    #groupSelect {
+        font-size: 1em;
+        padding: 10px;
+        border: 2px solid rgb(17, 24, 39);
+        border-radius: 5px;
+        width: min(80%, 320px);
+        background-color: rgb(55, 65, 81);
+        color: white;
+    }
+
+    body.light input[type="text"],
+    body.light input[type="password"],
+    body.light input[type="email"] {
+        background-color: #fff;
+        color: #000;
+        border: 2px solid #ccc;
+    }
+
+    body.light #groupSelect {
+        background-color: #fff;
+        color: #000;
+        border: 2px solid #ccc;
+    }
+
+    input:focus {
+        border-color: #007BFF;
+        outline: none;
+    }
+
+    .button-container {
+        margin-top: 24px;
+    }
+
+    #continueBtn {
+        background-color: #007BFF;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin: 10px;
+        font-size: 1em;
+        cursor: pointer;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+    }
+
+    #continueBtn:hover {
+        background-color: #0056b3;
+    }
+
+    #continueBtn:disabled {
+        opacity: 0.7;
+        cursor: wait;
+    }
+
+    body.light #continueBtn:hover {
+        background-color: #c0c0c0;
+        color: #000;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .message {
+        padding: 12px 16px;
+        border-radius: 16px;
+        margin: 16px auto 0;
+        font-family: system-ui, sans-serif;
+        font-size: 15px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 460px;
+        text-align: left;
+    }
+
+    .message.error {
+        background-color: #fff4f4;
+        color: #d32f2f;
+        border: 1px solid #f8d7da;
+    }
+
+    .message.success {
+        background-color: #eefbf3;
+        color: #1f7a3d;
+        border: 1px solid #b7e4c7;
+    }
+
+    .topbar {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        position: absolute;
+        top: 20px;
+        right: 20px;
+    }
+
+    select {
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid rgb(55, 65, 81);
+        background-color: rgb(55, 65, 81);
+        color: rgb(220, 220, 220);
+        font-size: 0.9em;
+        cursor: pointer;
+    }
+
+    body.light select {
+        background-color: #fff;
+        color: #000;
+        border: 1px solid #ccc;
+    }
+
+    button.themeToggle {
+        padding: 10px 10px 5px 10px;
+        border-radius: 6px;
+        border: 1px solid rgb(55, 65, 81);
+        background-color: rgb(55, 65, 81);
+        color: white;
+        cursor: pointer;
+    }
+
+    body.light button.themeToggle {
+        background-color: #fff;
+        color: #000;
+        border: 1px solid #ccc;
+    }
+
+    .homeButton {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        padding: 10px 10px 5px 10px;
+        border-radius: 6px;
+        border: 1px solid rgb(55, 65, 81);
+        background-color: rgb(55, 65, 81);
+        color: white;
+        cursor: pointer;
+    }
+
+    body.light .homeButton {
+        background-color: #fff;
+        color: #000;
+        border: 1px solid #ccc;
+    }
+
+    .homeButton:hover {
+        opacity: 0.8;
+    }
+
+    .login-redirect {
+        margin-top: 24px;
+    }
+
+    .login-redirect a {
+        color: #3b82f6;
+        text-decoration: none;
+        font-weight: bold;
+        margin-left: 6px;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <button class="homeButton" onclick="goHome()">
+        <i data-lucide="home"></i>
+    </button>
+
+    <div class="topbar">
+        <select id="langSelect">
+            <option value="en">EN</option>
+            <option value="de">DE</option>
+            <option value="it">IT</option>
+            <option value="hr">HR</option>
+            <option value="fr">FR</option>
+            <option value="ru">RU</option>
+        </select>
+        <button class="themeToggle" id="themeToggle">
+            <i id="themeIcon" data-lucide="moon"></i>
+        </button>
+    </div>
+
+    <h1 id="title">Sign up</h1>
+
+    <div class="input-container">
+        <label for="username" id="usernameLabel">Username</label>
+        <input type="text" id="username" autocomplete="username">
+    </div>
+
+    <div class="input-container">
+        <label for="email" id="emailLabel">Email</label>
+        <input type="email" id="email" autocomplete="email">
+    </div>
+
+    <div class="input-container">
+        <label for="groupSelect" id="groupLabel">Group</label>
+        <select id="groupSelect"></select>
+    </div>
+
+    <div class="input-container">
+        <label for="password" id="passwordLabel">Password</label>
+        <input type="password" id="password" autocomplete="new-password">
+    </div>
+
+    <div class="input-container">
+        <label for="password2" id="password2Label">Repeat password</label>
+        <input type="password" id="password2" autocomplete="new-password">
+    </div>
+
+    <div class="honeypot-field" aria-hidden="true">
+        <label for="website">Website</label>
+        <input type="text" id="website" tabindex="-1" autocomplete="url">
+    </div>
+
+    <div class="input-container" id="verificationWrap" style="display:none;">
+        <label for="verificationCode" id="verificationLabel">Verification code</label>
+        <input type="text" id="verificationCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    </div>
+
+    <div class="button-container">
+        <button id="continueBtn" onclick="filledYet()">Continue</button>
+    </div>
+
+    <div class="login-redirect">
+        <span id="alreadyText">Already have an account?</span>
+        <a href="login" id="loginLink">Log in</a>
+    </div>
+
+    <div id="warning"></div>
+</div>
+
+<script>
+lucide.createIcons();
+
+const translations = {
+    en: {
+        title: "Sign up",
+        username: "Username",
+        email: "Email",
+        group: "Group",
+        password: "Password",
+        password2: "Repeat password",
+        already: "Already have an account?",
+        login: "Log in",
+        placeholderUser: "Enter username",
+        placeholderEmail: "Enter email",
+        placeholderGroupLoading: "Loading groups...",
+        placeholderGroupDefault: "No Group (default)",
+        placeholderPass: "Enter password",
+        placeholderPass2: "Repeat password",
+        placeholderCode: "Enter 6-digit code",
+        verificationLabel: "Verification code",
+        continue: "Continue",
+        sendCode: "Send verification code",
+        verifying: "Verifying...",
+        verify: "Verify and create account",
+        creating: "Creating account...",
+        warnUser: "Please enter a username with at least 3 characters",
+        warnEmail: "Please enter a valid email address",
+        warnPass: "Please enter a password with at least 6 characters",
+        warnPass2: "Please repeat the password",
+        warnMismatch: "Passwords do not match",
+        warnCode: "Please enter the 6-digit code from your email",
+        codeSent: "Verification code sent. Check your email and enter the code below.",
+        resendHint: "If the email does not arrive, wait a bit and press the button again."
+    },
+    de: {
+        title: "Registrieren",
+        username: "Benutzername",
+        email: "E-Mail",
+        group: "Gruppe",
+        password: "Passwort",
+        password2: "Passwort wiederholen",
+        already: "Bereits ein Konto?",
+        login: "Anmelden",
+        placeholderUser: "Benutzernamen eingeben",
+        placeholderEmail: "E-Mail eingeben",
+        placeholderGroupLoading: "Gruppen werden geladen...",
+        placeholderGroupDefault: "Keine Gruppe (Standard)",
+        placeholderPass: "Passwort eingeben",
+        placeholderPass2: "Passwort wiederholen",
+        placeholderCode: "6-stelligen Code eingeben",
+        verificationLabel: "Bestatigungscode",
+        continue: "Weiter",
+        sendCode: "Bestatigungscode senden",
+        verifying: "Wird bestatigt...",
+        verify: "Bestatigen und Konto erstellen",
+        creating: "Konto wird erstellt...",
+        warnUser: "Bitte einen Benutzernamen mit mindestens 3 Zeichen eingeben",
+        warnEmail: "Bitte eine gueltige E-Mail eingeben",
+        warnPass: "Bitte ein Passwort mit mindestens 6 Zeichen eingeben",
+        warnPass2: "Bitte das Passwort wiederholen",
+        warnMismatch: "Passwoerter stimmen nicht ueberein",
+        warnCode: "Bitte gib den 6-stelligen Code aus der E-Mail ein",
+        codeSent: "Der Bestatigungscode wurde gesendet. Prufe deine E-Mail und trage ihn unten ein.",
+        resendHint: "Falls die E-Mail nicht ankommt, warte kurz und drucke den Knopf erneut."
+    },
+    it: {
+        title: "Registrazione",
+        username: "Nome utente",
+        email: "Email",
+        group: "Gruppo",
+        password: "Password",
+        password2: "Ripeti password",
+        already: "Hai gia un account?",
+        login: "Accedi",
+        placeholderUser: "Inserisci nome utente",
+        placeholderEmail: "Inserisci email",
+        placeholderGroupLoading: "Caricamento gruppi...",
+        placeholderGroupDefault: "Nessun gruppo (predefinito)",
+        placeholderPass: "Inserisci password",
+        placeholderPass2: "Ripeti password",
+        placeholderCode: "Inserisci codice a 6 cifre",
+        verificationLabel: "Codice di verifica",
+        continue: "Continua",
+        sendCode: "Invia codice di verifica",
+        verifying: "Verifica in corso...",
+        verify: "Verifica e crea account",
+        creating: "Creazione account...",
+        warnUser: "Inserisci un nome utente di almeno 3 caratteri",
+        warnEmail: "Inserisci un indirizzo email valido",
+        warnPass: "Inserisci una password di almeno 6 caratteri",
+        warnPass2: "Ripeti la password",
+        warnMismatch: "Le password non corrispondono",
+        warnCode: "Inserisci il codice di 6 cifre ricevuto via email",
+        codeSent: "Codice inviato. Controlla la tua email e inseriscilo qui sotto.",
+        resendHint: "Se l'email non arriva, aspetta un attimo e premi di nuovo il pulsante."
+    },
+    hr: {
+        title: "Registracija",
+        username: "Korisnicko ime",
+        email: "Email",
+        group: "Grupa",
+        password: "Lozinka",
+        password2: "Ponovite lozinku",
+        already: "Vec imate racun?",
+        login: "Prijava",
+        placeholderUser: "Upisite korisnicko ime",
+        placeholderEmail: "Upisite email",
+        placeholderGroupLoading: "Ucitavanje grupa...",
+        placeholderGroupDefault: "Bez grupe (zadano)",
+        placeholderPass: "Upisite lozinku",
+        placeholderPass2: "Ponovite lozinku",
+        placeholderCode: "Upisite 6-znamenkasti kod",
+        verificationLabel: "Verifikacijski kod",
+        continue: "Nastavi",
+        sendCode: "Posalji verifikacijski kod",
+        verifying: "Provjera...",
+        verify: "Potvrdi i izradi racun",
+        creating: "Izrada racuna...",
+        warnUser: "Molim unesite korisnicko ime od barem 3 znaka",
+        warnEmail: "Molim unesite ispravnu email adresu",
+        warnPass: "Molim unesite lozinku od barem 6 znakova",
+        warnPass2: "Molim ponovite lozinku",
+        warnMismatch: "Lozinke se ne podudaraju",
+        warnCode: "Molim upisite 6-znamenkasti kod iz emaila",
+        codeSent: "Kod je poslan. Provjeri email i upisi ga ispod.",
+        resendHint: "Ako email ne stigne, pricekaj malo pa ponovno pritisni gumb."
+    },
+    fr: {
+        title: "Inscription",
+        username: "Nom d'utilisateur",
+        email: "Email",
+        group: "Groupe",
+        password: "Mot de passe",
+        password2: "Repeter le mot de passe",
+        already: "Vous avez deja un compte ?",
+        login: "Connexion",
+        placeholderUser: "Entrez nom d'utilisateur",
+        placeholderEmail: "Entrez email",
+        placeholderGroupLoading: "Chargement des groupes...",
+        placeholderGroupDefault: "Sans groupe (par defaut)",
+        placeholderPass: "Entrez mot de passe",
+        placeholderPass2: "Repetez le mot de passe",
+        placeholderCode: "Entrez le code a 6 chiffres",
+        verificationLabel: "Code de verification",
+        continue: "Continuer",
+        sendCode: "Envoyer le code de verification",
+        verifying: "Verification...",
+        verify: "Verifier et creer le compte",
+        creating: "Creation du compte...",
+        warnUser: "Veuillez entrer un nom d'utilisateur d'au moins 3 caracteres",
+        warnEmail: "Veuillez entrer une adresse email valide",
+        warnPass: "Veuillez entrer un mot de passe d'au moins 6 caracteres",
+        warnPass2: "Veuillez repeter le mot de passe",
+        warnMismatch: "Les mots de passe ne correspondent pas",
+        warnCode: "Veuillez entrer le code a 6 chiffres recu par email",
+        codeSent: "Code envoye. Verifiez votre email et saisissez-le ci-dessous.",
+        resendHint: "Si l'email n'arrive pas, attendez un peu puis appuyez de nouveau sur le bouton."
+    },
+    ru: {
+        title: "Registratsiya",
+        username: "Polzovatel",
+        email: "Email",
+        group: "Gruppa",
+        password: "Parol",
+        password2: "Povtorite parol",
+        already: "Uzhe est akkaunt?",
+        login: "Vhod",
+        placeholderUser: "Vvedite imya",
+        placeholderEmail: "Vvedite email",
+        placeholderGroupLoading: "Zagruzka grupp...",
+        placeholderGroupDefault: "Bez gruppy (po umolchaniyu)",
+        placeholderPass: "Vvedite parol",
+        placeholderPass2: "Povtorite parol",
+        placeholderCode: "Vvedite 6-znachnyy kod",
+        verificationLabel: "Kod podtverzhdeniya",
+        continue: "Prodolzhit",
+        sendCode: "Otpravit kod podtverzhdeniya",
+        verifying: "Proverka...",
+        verify: "Podtverdit i sozdat akkaunt",
+        creating: "Sozdanie akkaunta...",
+        warnUser: "Pozhaluysta, vvedite imya ne koroche 3 simvolov",
+        warnEmail: "Pozhaluysta, vvedite korrektnyy email",
+        warnPass: "Pozhaluysta, vvedite parol ne koroche 6 simvolov",
+        warnPass2: "Pozhaluysta, povtorite parol",
+        warnMismatch: "Paroli ne sovpadayut",
+        warnCode: "Pozhaluysta, vvedite 6-znachnyy kod iz email",
+        codeSent: "Kod otpravlen. Proverte pochtu i vvedite ego nizhe.",
+        resendHint: "Esli email ne prishel, nemnogo podozhdite i nazhmite knopku eshche raz."
+    }
+};
+
+let darkMode = true;
+let currentLang = localStorage.getItem("lang") || "en";
+const savedTheme = localStorage.getItem("theme") || "dark";
+const SIGNUP_DEVICE_ID_KEY = "evalogotor_signup_device_id";
+let availableGroups = [];
+
+function t(key) {
+    return (translations[currentLang] || translations.en)[key];
+}
+
+function updateLanguage(lang) {
+    currentLang = lang;
+    document.getElementById("title").textContent = t("title");
+    document.getElementById("usernameLabel").textContent = t("username");
+    document.getElementById("emailLabel").textContent = t("email");
+    document.getElementById("groupLabel").textContent = t("group");
+    document.getElementById("passwordLabel").textContent = t("password");
+    document.getElementById("password2Label").textContent = t("password2");
+    document.getElementById("alreadyText").textContent = t("already");
+    document.getElementById("loginLink").textContent = t("login");
+    document.getElementById("username").placeholder = t("placeholderUser");
+    document.getElementById("email").placeholder = t("placeholderEmail");
+    document.getElementById("password").placeholder = t("placeholderPass");
+    document.getElementById("password2").placeholder = t("placeholderPass2");
+    renderGroupOptions();
+    document.getElementById("verificationLabel").textContent = t("verificationLabel");
+    document.getElementById("verificationCode").placeholder = t("placeholderCode");
+    document.getElementById("continueBtn").textContent = t("continue");
+}
+
+function applyTheme() {
+    if (darkMode) {
+        document.body.classList.remove("light");
+        document.body.classList.add("dark");
+        document.getElementById("themeIcon").setAttribute("data-lucide", "sun");
+    } else {
+        document.body.classList.add("light");
+        document.body.classList.remove("dark");
+        document.getElementById("themeIcon").setAttribute("data-lucide", "moon");
+    }
+    lucide.createIcons();
+}
+
+function showMessage(message, type = "error") {
+    document.getElementById("warning").innerHTML =
+        `<div class="message ${type}"><span>${type === "success" ? "✓" : "!"}</span><span>${message}</span></div>`;
+}
+
+function clearMessage() {
+    document.getElementById("warning").innerHTML = "";
+}
+
+function resetVerificationState() {
+    document.getElementById("verificationWrap").style.display = "none";
+    document.getElementById("verificationCode").value = "";
+    document.getElementById("continueBtn").textContent = t("continue");
+}
+
+function getOrCreateSignupDeviceId() {
+    let deviceId = localStorage.getItem(SIGNUP_DEVICE_ID_KEY) || "";
+    if (!deviceId) {
+        if (window.crypto && window.crypto.randomUUID) {
+            deviceId = window.crypto.randomUUID().replace(/-/g, "");
+        } else {
+            deviceId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+        }
+        localStorage.setItem(SIGNUP_DEVICE_ID_KEY, deviceId);
+    }
+    return deviceId;
+}
+
+function renderGroupOptions() {
+    const select = document.getElementById("groupSelect");
+    const selectedValue = select.value;
+    if (!availableGroups.length) {
+        select.innerHTML = `<option value="">${t("placeholderGroupLoading")}</option>`;
+        return;
+    }
+
+    select.innerHTML = availableGroups.map((group) => {
+        const label = group.is_fallback ? t("placeholderGroupDefault") : group.name;
+        return `<option value="${group.id}" ${selectedValue === String(group.id) ? "selected" : ""}>${label}</option>`;
+    }).join("");
+
+    if (!select.value) {
+        const fallbackGroup = availableGroups.find((group) => group.is_fallback) || availableGroups[0];
+        select.value = fallbackGroup ? String(fallbackGroup.id) : "";
+    }
+}
+
+async function loadGroups() {
+    const select = document.getElementById("groupSelect");
+    select.innerHTML = `<option value="">${t("placeholderGroupLoading")}</option>`;
+    try {
+        const data = await window.EvalogotorApi.apiRequest("/api/groups", {
+            method: "GET",
+            auth: false,
+            cache: "no-store"
+        });
+        availableGroups = data.items || [];
+        renderGroupOptions();
+    } catch (_error) {
+        availableGroups = [];
+        select.innerHTML = `<option value="">${t("placeholderGroupDefault")}</option>`;
+    }
+}
+
+async function sha256Hex(input) {
+    if (!(window.crypto && crypto.subtle && window.TextEncoder)) {
+        let hash = 0;
+        for (let index = 0; index < input.length; index += 1) {
+            hash = ((hash << 5) - hash + input.charCodeAt(index)) | 0;
+        }
+        return Math.abs(hash).toString(16);
+    }
+    const encoder = new TextEncoder();
+    const bytes = encoder.encode(input);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest)).map((value) => value.toString(16).padStart(2, "0")).join("");
+}
+
+async function buildSignupDevicePayload() {
+    const nav = navigator || {};
+    const screenInfo = window.screen || {};
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const modelBits = [
+        nav.userAgent || "",
+        nav.platform || "",
+        nav.language || "",
+        String(nav.hardwareConcurrency || ""),
+        String(screenInfo.width || ""),
+        String(screenInfo.height || ""),
+        String(screenInfo.colorDepth || ""),
+        timezone
+    ];
+    const fingerprint = await sha256Hex(modelBits.join("|"));
+    const deviceLabel = [nav.platform || "browser", nav.language || "", timezone].filter(Boolean).join(" | ");
+    return {
+        device_id: getOrCreateSignupDeviceId(),
+        device_fingerprint: fingerprint,
+        device_label: deviceLabel.slice(0, 255)
+    };
+}
+
+function validateFields(username, email, password, password2) {
+    if (username.length < 3) {
+        return t("warnUser");
+    }
+    if (!email.includes("@") || !email.includes(".")) {
+        return t("warnEmail");
+    }
+    if (password.length < 6) {
+        return t("warnPass");
+    }
+    if (password2.length === 0) {
+        return t("warnPass2");
+    }
+    if (password !== password2) {
+        return t("warnMismatch");
+    }
+    return "";
+}
+
+async function filledYet() {
+    clearMessage();
+
+    const username = document.getElementById("username").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const groupId = document.getElementById("groupSelect").value;
+    const password = document.getElementById("password").value;
+    const password2 = document.getElementById("password2").value;
+    const website = document.getElementById("website").value.trim();
+
+    const validationError = validateFields(username, email, password, password2);
+    if (validationError) {
+        showMessage(validationError);
+        return;
+    }
+
+    const continueBtn = document.getElementById("continueBtn");
+    const originalLabel = continueBtn.textContent;
+    continueBtn.disabled = true;
+    continueBtn.textContent = t("creating");
+
+    try {
+        const devicePayload = await buildSignupDevicePayload();
+        const data = await window.EvalogotorApi.apiRequest("/api/auth/signup", {
+            method: "POST",
+            auth: false,
+            body: {
+                username,
+                email,
+                group_id: groupId,
+                password,
+                website,
+                ...devicePayload
+            }
+        });
+
+        window.EvalogotorApi.setAuthSession({
+            token: data.token,
+            user: data.user
+        });
+
+        window.location.href = "account";
+    } catch (error) {
+        showMessage(window.EvalogotorApi.getFriendlyErrorMessage(error));
+        continueBtn.disabled = false;
+        continueBtn.textContent = originalLabel;
+    }
+}
+
+function goHome() {
+    window.location.href = "./";
+}
+
+document.getElementById("langSelect").value = currentLang;
+updateLanguage(currentLang);
+loadGroups();
+
+darkMode = savedTheme === "dark";
+applyTheme();
+
+document.getElementById("langSelect").addEventListener("change", (event) => {
+    currentLang = event.target.value;
+    localStorage.setItem("lang", currentLang);
+    updateLanguage(currentLang);
+});
+
+document.getElementById("themeToggle").addEventListener("click", () => {
+    darkMode = !darkMode;
+    localStorage.setItem("theme", darkMode ? "dark" : "light");
+    applyTheme();
+});
+
+["username", "email", "password", "password2"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", () => {
+        clearMessage();
+    });
+});
+
+["username", "email", "password", "password2"].forEach((id) => {
+    document.getElementById(id).addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            filledYet();
+        }
+    });
+});
+
+const existingSession = window.EvalogotorApi.getAuthSession();
+if (existingSession && existingSession.token) {
+    window.location.href = "account";
+}
+</script>
+</body>
+</html>

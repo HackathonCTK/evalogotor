@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVALOGOTOR - Admin</title>
+  <script src="theme-preload.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="config.js"></script>
+  <script src="api-client.js"></script>
+  <script>
+    tailwind.config = { darkMode: "class" };
+  </script>
+  <style>
+    .highlight {
+      font-weight: bold;
+      font-size: 1.25rem;
+      color: rgb(57, 220, 57);
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+  <script src="navbar.js" defer></script>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen transition-colors" id="body">
+  <header class="flex items-center justify-between px-6 py-4 shadow-sm bg-white" id="navbar">
+    <div class="flex items-center group cursor-pointer" onclick="location.href='./'">
+      <span class="font-bold text-xl text-blue-600 group-hover:text-[rgb(57,220,57)]">EVA</span><span class="highlight group-hover:text-[rgb(57,220,57)]">LOGO</span><span class="font-bold text-xl text-blue-600 group-hover:text-[rgb(57,220,57)]">TOR</span>
+    </div>
+    <nav class="flex items-center space-x-4">
+      <button class="flex items-center space-x-1 rounded-xl px-3 py-1 text-gray-500 hover:text-blue-600 hover:bg-gray-100" onclick="location.href='./'">
+        <i data-lucide="home" class="w-4 h-4"></i> <span>Home</span>
+      </button>
+      <button class="flex items-center space-x-1 rounded-xl px-3 py-1 text-gray-500 hover:text-blue-600 hover:bg-gray-100" onclick="location.href='tasks'">
+        <i data-lucide="pen-tool" class="w-4 h-4"></i> <span>Tasks</span>
+      </button>
+      <button class="flex items-center space-x-1 rounded-xl px-3 py-1 text-gray-500 hover:text-blue-600 hover:bg-gray-100" onclick="location.href='scoreboard'">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> <span>Scoreboard</span>
+      </button>
+      <button class="flex items-center space-x-1 rounded-xl px-3 py-1 text-gray-500 hover:text-blue-600 hover:bg-gray-100" onclick="location.href='account'">
+        <i data-lucide="user-circle-2" class="w-4 h-4"></i> <span>Account</span>
+      </button>
+      <button id="logoutBtn" class="rounded-xl flex items-center bg-white text-gray-900 hover:bg-gray-100 border border-gray-300 px-3 py-1">
+        <i data-lucide="log-out" class="w-4 h-4 mr-1"></i> <span>Log out</span>
+      </button>
+      <button id="themeToggle" class="rounded-xl flex items-center bg-white text-gray-900 hover:bg-gray-100 border border-gray-300 px-3 py-1">
+        <i id="themeIcon" data-lucide="moon" class="w-4 h-4 mr-1"></i> <span id="themeLabel">Dark</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-10 space-y-8">
+    <section class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+      <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-100 dark:border-gray-700 p-8">
+        <p class="text-sm uppercase tracking-[0.25em] text-blue-600 dark:text-blue-400">Moderation</p>
+        <h1 class="text-4xl font-bold mt-2">Admin dashboard</h1>
+        <p class="mt-3 text-gray-600 dark:text-gray-300 max-w-2xl">
+          Review evaluator edge cases, override unfair results, and manage the user base from one place.
+        </p>
+        <div class="mt-6 inline-flex rounded-2xl bg-gray-100 dark:bg-gray-900 px-4 py-2 text-sm text-gray-600 dark:text-gray-300">
+          Signed in as <span class="font-semibold ml-2" id="adminIdentity">-</span>
+        </div>
+        <div id="pageMessage" class="hidden mt-6 rounded-2xl px-4 py-3 text-sm"></div>
+
+        <dialog id="passwordDialog" class="w-[calc(100%-2rem)] max-w-md rounded-2xl p-0 shadow-xl backdrop:bg-black/50 bg-white text-gray-900 dark:bg-gray-800 dark:text-white">
+          <form id="passwordForm" class="space-y-4 p-6">
+            <h2 class="text-lg font-semibold">New password for <span id="passwordDialogUser"></span></h2>
+            <label class="block text-sm">
+              New password
+              <input id="passwordNew" type="password" autocomplete="new-password" minlength="6" required
+                class="mt-1 w-full rounded-xl border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-600" />
+            </label>
+            <label class="block text-sm">
+              Type it again
+              <input id="passwordRepeat" type="password" autocomplete="new-password" minlength="6" required
+                class="mt-1 w-full rounded-xl border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-600" />
+            </label>
+            <p id="passwordStatus" class="text-sm" role="status"></p>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="passwordCancel" class="rounded-xl border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-700">Close</button>
+              <button type="submit" id="passwordSave" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">Save password</button>
+            </div>
+          </form>
+        </dialog>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        <div class="rounded-3xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white p-6 shadow-lg">
+          <div class="text-sm uppercase tracking-wide opacity-80">Pending reviews</div>
+          <div class="text-4xl font-bold mt-2" id="pendingCount">0</div>
+        </div>
+        <div class="rounded-3xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-6 shadow-lg">
+          <div class="text-sm text-gray-500 dark:text-gray-400">Total users</div>
+          <div class="text-4xl font-bold mt-2" id="userCount">0</div>
+        </div>
+        <div class="rounded-3xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 p-6 shadow-lg">
+          <div class="text-sm text-gray-500 dark:text-gray-400">Saved submissions</div>
+          <div class="text-4xl font-bold mt-2" id="submissionCount">0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden">
+      <div class="flex flex-col gap-4 border-b border-gray-100 dark:border-gray-700 px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 class="text-xl font-semibold">Manual review queue</h2>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Submissions that users asked an admin to review.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button class="review-filter rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700" data-status="pending">Pending</button>
+          <button class="review-filter rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700" data-status="approved">Approved</button>
+          <button class="review-filter rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700" data-status="rejected">Rejected</button>
+          <button class="review-filter rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700" data-status="all">All</button>
+          <button id="reloadReviewsBtn" class="rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Reload</button>
+        </div>
+      </div>
+      <div id="reviewsEmpty" class="hidden px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+        No submissions matched this filter.
+      </div>
+      <div id="reviewsWrap" class="space-y-4 px-6 py-6"></div>
+    </section>
+
+    <section class="bg-white dark:bg-gray-800 rounded-3xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden">
+      <div class="flex flex-col gap-4 border-b border-gray-100 dark:border-gray-700 px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 class="text-xl font-semibold">Groups</h2>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Organize users by group, rename groups, and create accounts directly inside them.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="createGroupBtn" class="rounded-xl border border-emerald-300 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-900/20">Create group</button>
+          <button id="reloadUsersBtn" class="rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700">Reload groups</button>
+        </div>
+      </div>
+      <div id="groupsWrap" class="space-y-4 px-6 py-6"></div>
+    </section>
+  </main>
+
+  <script>
+    const body = document.getElementById("body");
+    const navbar = document.getElementById("navbar");
+    const themeToggle = document.getElementById("themeToggle");
+    const themeLabel = document.getElementById("themeLabel");
+    const themeIcon = document.getElementById("themeIcon");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const pageMessage = document.getElementById("pageMessage");
+    const adminIdentity = document.getElementById("adminIdentity");
+    const pendingCount = document.getElementById("pendingCount");
+    const userCount = document.getElementById("userCount");
+    const submissionCount = document.getElementById("submissionCount");
+    const reviewsWrap = document.getElementById("reviewsWrap");
+    const reviewsEmpty = document.getElementById("reviewsEmpty");
+    const groupsWrap = document.getElementById("groupsWrap");
+
+    let darkMode = (localStorage.getItem("theme") || "dark") === "dark";
+    let currentFilter = "pending";
+    let currentAdmin = null;
+    let overviewStats = null;
+    let reviewItems = [];
+    let userItems = [];
+    const taskCatalogCache = new Map();
+    const categoryPageKeys = { HLL: "HLL", "5r": "Peti", "6r": "Sesti", "7r": "Sedmi", "8r": "Osmi", HLOZ: "HLOZ" };
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showMessage(message, type = "error") {
+      const styles = {
+        error: "bg-red-50 text-red-700 border border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800",
+        success: "bg-green-50 text-green-700 border border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800",
+        info: "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800",
+      };
+      pageMessage.className = `mt-6 rounded-2xl px-4 py-3 text-sm ${styles[type] || styles.info}`;
+      pageMessage.textContent = message;
+      pageMessage.classList.remove("hidden");
+      // The message sits at the top of the page; actions are often far below it.
+      pageMessage.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function clearMessage() {
+      pageMessage.classList.add("hidden");
+      pageMessage.textContent = "";
+    }
+
+    function applyTheme() {
+      if (window.clearThemePreloadStyle) {
+        window.clearThemePreloadStyle();
+      }
+
+      document.documentElement.classList.toggle("dark", darkMode);
+      document.documentElement.classList.toggle("light", !darkMode);
+
+      if (darkMode) {
+        body.classList.add("dark", "bg-gray-900", "text-white");
+        body.classList.remove("light", "bg-gray-50", "text-gray-900");
+        navbar.classList.add("bg-gray-800");
+        navbar.classList.remove("bg-white");
+        themeIcon.setAttribute("data-lucide", "sun");
+        themeLabel.textContent = "Light";
+        [themeToggle, logoutBtn].forEach((btn) => {
+          btn.classList.remove("bg-white", "text-gray-900", "hover:bg-gray-100", "border-gray-300");
+          btn.classList.add("bg-gray-900", "text-white", "hover:bg-gray-700", "border-gray-600");
+        });
+      } else {
+        body.classList.add("light", "bg-gray-50", "text-gray-900");
+        body.classList.remove("dark", "bg-gray-900", "text-white");
+        navbar.classList.add("bg-white");
+        navbar.classList.remove("bg-gray-800");
+        themeIcon.setAttribute("data-lucide", "moon");
+        themeLabel.textContent = "Dark";
+        [themeToggle, logoutBtn].forEach((btn) => {
+          btn.classList.add("bg-white", "text-gray-900", "hover:bg-gray-100", "border-gray-300");
+          btn.classList.remove("bg-gray-900", "text-white", "hover:bg-gray-700", "border-gray-600");
+        });
+      }
+
+      window.EvalogotorApi.syncNavbarTheme(darkMode);
+      lucide.createIcons();
+    }
+
+    function getReviewStatusBadge(status) {
+      const styles = {
+        pending: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
+        approved: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
+        rejected: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
+        none: "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
+      };
+      return `<span class="inline-flex rounded-full px-3 py-1 text-sm font-medium ${styles[status] || styles.none}">${escapeHtml(status)}</span>`;
+    }
+
+    function getNoteValue(submissionId) {
+      const textarea = document.getElementById(`review-note-${submissionId}`);
+      return textarea ? textarea.value.trim() : "";
+    }
+
+    function getSelectedReviewTests(submissionId) {
+      return Array.from(document.querySelectorAll(`input[data-review-test="${submissionId}"]:checked`))
+        .map((input) => input.value);
+    }
+
+    async function loadOverview() {
+      const overview = await window.EvalogotorApi.apiRequest("/api/admin/overview");
+      overviewStats = overview.stats || {};
+      pendingCount.textContent = String(overviewStats.pending_review_count || 0);
+      userCount.textContent = String(overviewStats.user_count || 0);
+      submissionCount.textContent = String(overviewStats.submission_count || 0);
+    }
+
+    function renderReviewCards() {
+      reviewsWrap.innerHTML = "";
+
+      document.querySelectorAll(".review-filter").forEach((button) => {
+        const active = button.dataset.status === currentFilter;
+        button.classList.toggle("bg-blue-600", active);
+        button.classList.toggle("text-white", active);
+        button.classList.toggle("border-blue-600", active);
+      });
+
+      if (!reviewItems.length) {
+        reviewsEmpty.classList.remove("hidden");
+        return;
+      }
+
+      reviewsEmpty.classList.add("hidden");
+
+      reviewItems.forEach((item) => {
+        const selectedTests = new Set((item.review && item.review.selected_tests) || []);
+        const testsMarkup = (item.results || []).map((test) => {
+          const statusClass = test.status === "PASS"
+            ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800/40"
+            : test.status === "FAIL"
+              ? "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800/40"
+              : "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800/40";
+
+          const canSelectTest = test.status !== "PASS";
+          const isSelected = selectedTests.has(String(test.test));
+
+          const imageMarkup = test.generated_image || test.expected_image
+            ? `
+              <div class="mt-3 grid gap-3 md:grid-cols-2">
+                ${test.generated_image ? `<div><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">Generated</div><img src="${test.generated_image}" alt="Generated output" class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white"></div>` : ""}
+                ${test.expected_image ? `<div><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">Expected</div><img src="${test.expected_image}" alt="Expected output" class="rounded-xl border border-gray-200 dark:border-gray-700 bg-white"></div>` : ""}
+              </div>
+            `
+            : "";
+          const textMarkup = test.generated_text !== undefined || test.expected_text !== undefined
+            ? `
+              <div class="mt-3 grid gap-3 ${test.expected_text !== undefined ? "md:grid-cols-2" : ""}">
+                ${test.generated_text !== undefined ? `<div><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">Generated text</div><pre class="max-h-56 overflow-auto rounded-xl border border-gray-200 bg-white p-3 text-xs text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 whitespace-pre-wrap break-words">${escapeHtml(test.generated_text)}</pre></div>` : ""}
+                ${test.expected_text !== undefined ? `<div><div class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">Expected text</div><pre class="max-h-56 overflow-auto rounded-xl border border-gray-200 bg-white p-3 text-xs text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 whitespace-pre-wrap break-words">${escapeHtml(test.expected_text)}</pre></div>` : ""}
+              </div>
+            `
+            : "";
+
+          return `
+            <div class="rounded-2xl border p-4 ${statusClass}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  ${canSelectTest ? `<label class="inline-flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200">
+                    <input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" data-review-test="${item.id}" value="${escapeHtml(test.test)}" ${isSelected ? "checked" : ""}>
+                    <span>Approve</span>
+                  </label>` : `<span class="inline-flex rounded-full px-3 py-1 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 text-xs font-semibold">Auto pass</span>`}
+                  <div class="font-semibold">Test ${escapeHtml(test.test)}</div>
+                </div>
+                <div class="text-sm font-medium">${escapeHtml(test.status)}</div>
+              </div>
+              ${test.mismatched !== undefined ? `<div class="mt-2 text-sm text-gray-600 dark:text-gray-300">Mismatched pixels: ${escapeHtml(test.mismatched)}</div>` : ""}
+              ${test.error ? `<div class="mt-2 text-sm text-gray-600 dark:text-gray-300">${escapeHtml(test.error)}</div>` : ""}
+              ${imageMarkup}
+              ${textMarkup}
+            </div>
+          `;
+        }).join("");
+
+        const originalScoreChanged = item.has_manual_override && item.total_points !== item.original_total_points;
+
+        const card = document.createElement("article");
+        card.className = "rounded-3xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-6 space-y-5";
+        card.innerHTML = `
+          <div class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+            <div>
+              <div class="text-2xl font-bold">${escapeHtml(item.task)}</div>
+              <div class="mt-2 text-sm text-gray-500 dark:text-gray-400">${escapeHtml(item.category)} / ${escapeHtml(item.year)} / ${escapeHtml(item.level)}</div>
+              <div class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                Submitted by <span class="font-semibold text-gray-700 dark:text-gray-200">${escapeHtml(item.user.username)}</span>
+                on ${escapeHtml(window.EvalogotorApi.formatDateTime(item.created_at))}
+              </div>
+              ${item.review.reason ? `<div class="mt-3 rounded-2xl bg-white dark:bg-gray-800 px-4 py-3 text-sm text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700"><span class="font-semibold text-gray-800 dark:text-gray-100">Review reason:</span> ${escapeHtml(item.review.reason)}</div>` : ""}
+              ${item.review.notes ? `<div class="mt-3 rounded-2xl bg-white dark:bg-gray-800 px-4 py-3 text-sm text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700"><span class="font-semibold text-gray-800 dark:text-gray-100">Admin note:</span> ${escapeHtml(item.review.notes)}</div>` : ""}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${getReviewStatusBadge(item.review.status)}
+              <span class="inline-flex rounded-full px-3 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 text-sm font-medium">
+                Score: ${escapeHtml(item.total_points)}/${escapeHtml(item.max_points)}
+              </span>
+              <span class="inline-flex rounded-full px-3 py-1 bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-sm font-medium">
+                Tests: ${escapeHtml(item.passed_tests)}/${escapeHtml(item.total_tests)}
+              </span>
+              ${originalScoreChanged ? `<span class="inline-flex rounded-full px-3 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 text-sm font-medium">Override from ${escapeHtml(item.original_total_points)}/${escapeHtml(item.max_points)}</span>` : ""}
+            </div>
+          </div>
+
+          <div class="grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
+            <div class="space-y-3">
+              <div>
+                <div class="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">Submitted code</div>
+                <pre class="max-h-72 overflow-auto rounded-2xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-4 text-sm font-mono">${escapeHtml(item.code)}</pre>
+              </div>
+              <div>
+                <label class="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2 block" for="review-note-${item.id}">Admin note</label>
+                <textarea id="review-note-${item.id}" class="w-full rounded-2xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3" placeholder="Optional note shown in the submission review details.">${escapeHtml(item.review.notes || "")}</textarea>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button class="rounded-2xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700" onclick="reviewSubmission(${item.id}, 'approve-selected')">Approve selected</button>
+                <button class="rounded-2xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700" onclick="reviewSubmission(${item.id}, 'approve-all')">Approve all</button>
+                <button class="rounded-2xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700" onclick="reviewSubmission(${item.id}, 'reject')">Reject</button>
+              </div>
+            </div>
+            <div>
+              <div class="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">Evaluator results</div>
+              <div class="space-y-3 max-h-[34rem] overflow-y-auto pr-1">
+                ${testsMarkup || '<div class="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 text-sm text-gray-500 dark:text-gray-400">No per-test details were saved for this submission.</div>'}
+              </div>
+            </div>
+          </div>
+        `;
+        reviewsWrap.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    async function loadReviews() {
+      const data = await window.EvalogotorApi.apiRequest(`/api/admin/submissions?status=${encodeURIComponent(currentFilter)}&limit=40`);
+      reviewItems = data.items || [];
+      renderReviewCards();
+    }
+
+    function buildGroupOptions(selectedGroupId) {
+      return userItems.map((group) => `
+        <option value="${escapeHtml(group.id)}" ${String(group.id) === String(selectedGroupId) ? "selected" : ""}>
+          ${escapeHtml(group.name)}
+        </option>
+      `).join("");
+    }
+
+    function renderUsers() {
+      groupsWrap.innerHTML = "";
+
+      if (!userItems.length) {
+        groupsWrap.innerHTML = `<div class="rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 px-6 py-10 text-center text-gray-500 dark:text-gray-400">No groups found.</div>`;
+        return;
+      }
+
+      userItems.forEach((group) => {
+        const details = document.createElement("details");
+        details.className = "rounded-3xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 overflow-hidden";
+        if (!group.is_fallback) {
+          details.open = true;
+        }
+
+        const usersMarkup = (group.users || []).map((user) => {
+          const isSelf = currentAdmin && currentAdmin.id === user.id;
+          return `
+            <div class="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+              <div class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+                <div>
+                  <div class="font-semibold text-lg">${escapeHtml(user.username)}</div>
+                  <div class="text-sm text-gray-500 dark:text-gray-400">${escapeHtml(user.email)}</div>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    ${user.is_admin ? '<span class="inline-flex rounded-full px-3 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 text-xs font-semibold">Admin</span>' : ''}
+                    ${user.is_temporary ? '<span class="inline-flex rounded-full px-3 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 text-xs font-semibold">Temporary</span>' : ''}
+                    ${isSelf ? '<span class="inline-flex rounded-full px-3 py-1 bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold">You</span>' : ''}
+                  </div>
+                </div>
+                <div class="grid gap-2 text-sm text-gray-600 dark:text-gray-300 md:grid-cols-3">
+                  <div><span class="font-semibold">Joined:</span> ${escapeHtml(window.EvalogotorApi.formatDateTime(user.created_at))}</div>
+                  <div><span class="font-semibold">Submissions:</span> ${escapeHtml(user.submission_count)}</div>
+                  <div><span class="font-semibold">Best:</span> ${escapeHtml(user.best_single_score)}</div>
+                </div>
+              </div>
+              <div class="mt-4 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button class="rounded-xl border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700 ${isSelf ? "opacity-60 cursor-not-allowed" : ""}" onclick="toggleAdmin(${user.id}, ${user.is_admin ? "false" : "true"})" ${isSelf ? "disabled" : ""}>
+                    ${user.is_admin ? "Remove admin" : "Make admin"}
+                  </button>
+                  <button class="set-password-btn rounded-xl border border-amber-300 px-3 py-2 text-sm font-medium text-amber-700 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-900/20" data-user-id="${escapeHtml(user.id)}" data-username="${escapeHtml(user.username)}">
+                    Set password
+                  </button>
+                  <button class="delete-user-btn rounded-xl border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 dark:border-red-700 dark:text-red-300 dark:hover:bg-red-900/20 ${isSelf ? "opacity-60 cursor-not-allowed" : ""}" data-user-id="${escapeHtml(user.id)}" data-username="${escapeHtml(user.username)}" ${isSelf ? "disabled" : ""}>
+                    Delete user
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="text-sm font-medium text-gray-600 dark:text-gray-300" for="move-group-${user.id}">Move to group</label>
+                  <select id="move-group-${user.id}" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900">
+                    ${buildGroupOptions(user.group && user.group.id)}
+                  </select>
+                  <button class="move-user-btn rounded-xl border border-cyan-300 px-3 py-2 text-sm font-medium text-cyan-700 hover:bg-cyan-50 dark:border-cyan-700 dark:text-cyan-300 dark:hover:bg-cyan-900/20" data-user-id="${escapeHtml(user.id)}" data-username="${escapeHtml(user.username)}">
+                    Move
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        details.innerHTML = `
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5">
+            <div>
+              <div class="text-xl font-semibold">${escapeHtml(group.name)}</div>
+              <div class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                ${escapeHtml(group.user_count)} users, ${escapeHtml(group.submission_count)} submissions, best score ${escapeHtml(group.best_single_score)}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${group.is_private ? '<span class="inline-flex rounded-full px-3 py-1 bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 text-xs font-semibold">Private</span>' : '<span class="inline-flex rounded-full px-3 py-1 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 text-xs font-semibold">Public</span>'}
+              ${group.is_fallback ? '<span class="inline-flex rounded-full px-3 py-1 bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold">Fallback group</span>' : ''}
+              ${group.can_manage ? '<span class="inline-flex rounded-full px-3 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 text-xs font-semibold">Can manage</span>' : '<span class="inline-flex rounded-full px-3 py-1 bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs font-semibold">View only</span>'}
+              <button class="rename-group-btn rounded-xl border border-blue-300 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 dark:border-blue-700 dark:text-blue-300 dark:hover:bg-blue-900/20" data-group-id="${escapeHtml(group.id)}" data-group-name="${escapeHtml(group.name)}" data-is-private="${group.is_private ? "true" : "false"}" ${group.is_fallback || !group.can_manage ? "disabled" : ""}>
+                Rename
+              </button>
+            </div>
+          </summary>
+          <div class="space-y-4 border-t border-gray-200 px-6 py-5 dark:border-gray-700">
+            <div class="rounded-2xl border border-dashed border-gray-300 px-4 py-4 dark:border-gray-700">
+              <div class="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Create account in ${escapeHtml(group.name)}</div>
+              <div class="mt-3 grid gap-3 lg:grid-cols-4">
+                <input id="create-username-${group.id}" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900" placeholder="Username">
+                <input id="create-email-${group.id}" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900" placeholder="Email (optional for temporary)">
+                <input id="create-password-${group.id}" type="password" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900" placeholder="Password">
+                <label class="flex items-center gap-2 rounded-xl border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 ${!group.can_manage ? "opacity-50" : ""}"><input id="create-temporary-${group.id}" type="checkbox" ${!group.can_manage ? "disabled" : ""}> Temporary account</label>
+                <button class="create-user-btn rounded-xl border border-emerald-300 px-3 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-900/20 ${!group.can_manage ? "opacity-50 cursor-not-allowed" : ""}" data-group-id="${escapeHtml(group.id)}" data-group-name="${escapeHtml(group.name)}" ${!group.can_manage ? "disabled" : ""}>
+                  Create user
+                </button>
+              </div>
+            </div>
+            <div class="rounded-2xl border border-dashed border-gray-300 px-4 py-4 dark:border-gray-700 ${!group.can_manage ? "opacity-60" : ""}">
+              <div class="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Assigned tasks for temporary accounts</div>
+              <div class="mt-3 grid gap-3 md:grid-cols-4">
+                <select id="task-category-${group.id}" class="task-category-select rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900" data-group-id="${group.id}">
+                  <option value="">Category</option>
+                  <option value="HLL">HLL</option>
+                  <option value="5r">5r</option>
+                  <option value="6r">6r</option>
+                  <option value="7r">7r</option>
+                  <option value="8r">8r</option>
+                  <option value="HLOZ">HLOZ</option>
+                </select>
+                <select id="task-year-${group.id}" class="task-year-select rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900" data-group-id="${group.id}" disabled><option value="">Year</option></select>
+                <select id="task-level-${group.id}" class="task-level-select rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900" data-group-id="${group.id}" disabled><option value="">Level</option></select>
+                <select id="task-name-${group.id}" class="task-name-select rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900" data-group-id="${group.id}" disabled><option value="">Task</option></select>
+              </div>
+              <button class="assign-task-btn mt-3 rounded-xl border border-cyan-300 px-3 py-2 text-sm font-medium text-cyan-700 hover:bg-cyan-50 dark:border-cyan-700 dark:text-cyan-300 dark:hover:bg-cyan-900/20 ${!group.can_manage ? "opacity-50 cursor-not-allowed" : ""}" data-group-id="${escapeHtml(group.id)}" ${!group.can_manage ? "disabled" : ""}>Assign task</button>
+              <div class="mt-3 flex flex-wrap gap-2">${(group.tasks || []).map((task) => `<span class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-xs dark:bg-gray-800">${escapeHtml(`${task.category}/${task.year}/${task.level}/${task.task}`)}${group.can_manage ? `<button class="remove-task-btn text-red-600 dark:text-red-300" data-group-id="${group.id}" data-category="${escapeHtml(task.category)}" data-year="${escapeHtml(task.year)}" data-level="${escapeHtml(task.level)}" data-task="${escapeHtml(task.task)}">x</button>` : ""}</span>`).join("") || '<span class="text-sm text-gray-500 dark:text-gray-400">No tasks assigned yet.</span>'}</div>
+            </div>
+            <div class="rounded-2xl border border-dashed border-gray-300 px-4 py-4 dark:border-gray-700 ${!group.can_manage ? "opacity-60" : ""}">
+              <div class="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Group admin access</div>
+              <div class="mt-2 flex flex-wrap gap-2">${(group.admins || []).map((admin) => `<span class="inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-xs text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">${escapeHtml(admin.username)}${admin.id !== group.owner_id && group.can_manage ? `<button class="remove-group-admin-btn text-red-600 dark:text-red-300" data-group-id="${group.id}" data-user-id="${admin.id}">x</button>` : ""}</span>`).join("") || '<span class="text-sm text-gray-500 dark:text-gray-400">No shared admins.</span>'}</div>
+              ${group.can_manage ? `<div class="mt-3 flex flex-wrap gap-2"><input id="share-admin-${group.id}" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900" placeholder="Admin username"><button class="share-group-admin-btn rounded-xl border border-blue-300 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50 dark:border-blue-700 dark:text-blue-300 dark:hover:bg-blue-900/20" data-group-id="${group.id}">Share control</button></div>` : ""}
+            </div>
+            <div class="space-y-3">
+              ${usersMarkup || '<div class="rounded-2xl border border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">No users in this group yet.</div>'}
+            </div>
+          </div>
+        `;
+
+        details.querySelectorAll(".set-password-btn").forEach((button) => {
+          button.addEventListener("click", () => {
+            setUserPassword(Number(button.dataset.userId), button.dataset.username || "");
+          });
+        });
+
+        details.querySelectorAll(".delete-user-btn").forEach((button) => {
+          button.addEventListener("click", () => {
+            deleteUser(Number(button.dataset.userId), button.dataset.username || "");
+          });
+        });
+
+        details.querySelectorAll(".rename-group-btn").forEach((button) => {
+          button.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            renameGroup(Number(button.dataset.groupId), button.dataset.groupName || "", button.dataset.isPrivate === "true");
+          });
+        });
+
+        details.querySelectorAll(".create-user-btn").forEach((button) => {
+          button.addEventListener("click", () => {
+            createUserInGroup(Number(button.dataset.groupId), button.dataset.groupName || "");
+          });
+        });
+
+        details.querySelectorAll(".assign-task-btn").forEach((button) => {
+          button.addEventListener("click", () => assignTask(Number(button.dataset.groupId)));
+        });
+
+        details.querySelectorAll(".remove-task-btn").forEach((button) => {
+          button.addEventListener("click", () => updateGroupTask(button.dataset.groupId, "remove", button.dataset));
+        });
+
+        details.querySelectorAll(".share-group-admin-btn").forEach((button) => {
+          button.addEventListener("click", () => shareGroupAdmin(Number(button.dataset.groupId)));
+        });
+
+        details.querySelectorAll(".remove-group-admin-btn").forEach((button) => {
+          button.addEventListener("click", () => shareGroupAdmin(Number(button.dataset.groupId), "remove", button.dataset.userId));
+        });
+
+        const categorySelect = details.querySelector(".task-category-select");
+        const yearSelect = details.querySelector(".task-year-select");
+        const levelSelect = details.querySelector(".task-level-select");
+        const taskSelect = details.querySelector(".task-name-select");
+        const resetSelect = (select, label) => {
+          if (!select) return;
+          select.innerHTML = `<option value="">${label}</option>`;
+          select.disabled = true;
+        };
+        const fillSelect = (select, label, items, valueKey, labelKey) => {
+          if (!select) return;
+          select.innerHTML = `<option value="">${label}</option>` + items.map((item) => `<option value="${escapeHtml(item[valueKey])}">${escapeHtml(item[labelKey] || item[valueKey])}</option>`).join("");
+          select.disabled = items.length === 0;
+        };
+        const loadTaskCatalog = async () => {
+          const category = categorySelect ? categorySelect.value : "";
+          resetSelect(yearSelect, "Year");
+          resetSelect(levelSelect, "Level");
+          resetSelect(taskSelect, "Task");
+          if (!category) return;
+          try {
+            const pageKey = categoryPageKeys[category];
+            if (!taskCatalogCache.has(pageKey)) {
+              taskCatalogCache.set(pageKey, await window.EvalogotorApi.apiRequest(`/api/catalog/page/${encodeURIComponent(pageKey)}`, { cache: "no-store" }));
+            }
+            const catalog = taskCatalogCache.get(pageKey);
+            fillSelect(yearSelect, "Year", catalog.years || [], "value", "label");
+          } catch (error) {
+            showMessage(window.EvalogotorApi.getFriendlyErrorMessage(error));
+          }
+        };
+        const loadLevels = () => {
+          const catalog = taskCatalogCache.get(categoryPageKeys[categorySelect.value]);
+          const year = (catalog && (catalog.years || []).find((entry) => entry.value === yearSelect.value)) || null;
+          resetSelect(levelSelect, "Level");
+          resetSelect(taskSelect, "Task");
+          if (year) fillSelect(levelSelect, "Level", year.levels || [], "value", "label");
+        };
+        const loadTasks = () => {
+          const catalog = taskCatalogCache.get(categoryPageKeys[categorySelect.value]);
+          const year = (catalog && (catalog.years || []).find((entry) => entry.value === yearSelect.value)) || null;
+          const level = year && (year.levels || []).find((entry) => entry.value === levelSelect.value);
+          resetSelect(taskSelect, "Task");
+          if (level) fillSelect(taskSelect, "Task", level.tasks || [], "task", "display_task");
+        };
+        if (categorySelect) categorySelect.addEventListener("change", loadTaskCatalog);
+        if (yearSelect) yearSelect.addEventListener("change", loadLevels);
+        if (levelSelect) levelSelect.addEventListener("change", loadTasks);
+
+        details.querySelectorAll(".move-user-btn").forEach((button) => {
+          button.addEventListener("click", () => {
+            const select = document.getElementById(`move-group-${button.dataset.userId}`);
+            moveUserToGroup(Number(button.dataset.userId), button.dataset.username || "", select ? select.value : "");
+          });
+        });
+
+        groupsWrap.appendChild(details);
+      });
+    }
+
+    async function loadUsers() {
+      const data = await window.EvalogotorApi.apiRequest("/api/admin/users");
+      userItems = data.items || [];
+      renderUsers();
+    }
+
+    async function createGroup() {
+      const name = prompt("Create a new group:");
+      if (name === null) {
+        return;
+      }
+
+      if (!name.trim()) {
+        showMessage("Group name cannot be empty.");
+        return;
+      }
+
+      const isPrivate = confirm("Make this group private? Only members and admins will see its leaderboard.");
+
+      try {
+        clearMessage();
+        await window.EvalogotorApi.apiRequest("/api/admin/groups", {
+          method: "POST",
+          body: { name, is_private: isPrivate },
+        });
+        await Promise.all([loadUsers(), loadOverview()]);
+        showMessage("Group created.", "success");
+      } catch (error) {
+        showMessage(window.EvalogotorApi.getFriendlyErrorMessage(error));
+      }
+    }
+
+    async function renameGroup(groupId, currentName, currentlyPrivate) {
+      const name = prompt(`Rename group ${currentName}:`, currentName);
+      if (name === null) {
+        return;
+      }
+
+      if (!name.trim()) {
+        showMessage("Group name cannot be empty.");
+        return;
+      }
+
+      const isPrivate = confirm("Make this group private? Choose Cancel for public.");
+
+      try {
+        clearMessage();
+        await window.EvalogotorApi.apiRequest(`/api/admin/groups/${groupId}`, {
+          method: "POST",
+          body: { name, is_private: isPrivate },
+        });
+        await loadUsers();
+        showMessage("Group renamed.", "success");
+      } catch (error) {
+        showMessage(window.EvalogotorApi.getFriendlyErrorMessage(error));
+      }
+    }
+
+    async function createUserInGroup(groupId, groupName) {
+      const usernameInput = document.getElementById(`create-username-${groupId}`);
+      const emailInput = document.getElementById(`create-email-${groupId}`);
+      const passwordInput = document.getElementById(`create-password-${groupId}`);
+      const temporaryInput = document.getElementById(`create-temporary-${groupId}`);
+      const username = usernameInput ? usernameInput.value.trim() : "";
+      const email = emailInput ? emailInput.value.trim() : "";
+      const password = passwordInput ? passwordInput.value : "";
+
+      const isTemporary = Boolean(temporaryInput && temporaryInput.checked);
+      if (!username || !password || (!email && !isTemporary)) {
+        showMessage(`Fill in username, email, and password to create an account in ${groupName}.`);
+        return;
+      }
+
+      try {
+        clearMessage();
+        await window.EvalogotorApi.apiRequest(`/api/admin/groups/${groupId}/users`, {
+          method: "POST",
+          body: { username, email, password, is_temporary: isTemporary },
+        });
+        if (usernameInput) usernameInput.value = "";
+        if (emailInput) emailInput.value = "";
+        if (passwordInput) passwordInput.value = "";
+        if (temporaryInput) temporaryInput.checked = false;
+        await Promise.all([loadUsers(), loadOverview()]);
+        showMessage(`User created in ${groupName}.`, "success");
+      } catch (error) {
+        showMessage(window.EvalogotorApi.getFriendlyErrorMessage(error));
+      }
+    }
+
+    async function updateGroupTask(groupId, action, task) {
+      try {
+        clearMessage();
+        await window.EvalogotorApi.apiRequest(`/api/admin/groups/${groupId}/tasks`, {
+          method: "POST",
+          body: { action, category: task.category, year: task.year, level: task.level, task: task.task },
+        });
+        await loadUsers();
+        showMessage(action === "remove" ? "Task access removed." : "Task assigned.", "success");
+      } catch (error) {
+        showMessage(window.EvalogotorApi.getFriendlyErrorMessage(error));
+      }
+    }
+
+    async function assignTask(groupId) {
+      const values = ["category", "year", "level", "name"].map((part) => {
+        const input = document.getElementById(`task-${part}-${groupId}`);
+        return input ? input.value.trim() : "";
+      });
+      if (values.some((value) => !value)) {
+        showMessage("Fill in category, year, level, and task.");
+        return;
+      }
+      await updateGroupTask(groupId, "add", { category: values[0], year: values[1], level: values[2], task: values[3] });
+    }
+
+    async function shareGroupAdmin(groupId, action = "add", userId = null) {
+      const input = document.getElementById(`share-admin-${groupId}`);
+      const username = input ? input.value.trim() : "";
+      if (action === "add" && !username) {
+        showMessage("Enter an admin username first.");
+        return;
+      }
+      try {
+        clearMessage();
+        await window.EvalogotorApi.apiRequest(`/api/admin/groups/${groupId}/admins`, {
+          method: "POST",
+          body: action === "remove" ? { action, user_id: Number(userId) } : { action, username },
+        });
+        if (input) input.value = "";
+        await loadUsers();
+        showMessage(action === "remove" ? "Admin access removed." : "Group control shared.", "success");
+      } catch (error) {
+        showMessage(window.EvalogotorApi.getFriendlyErrorMessage(error));
+      }
+    }
+
+    async function moveUserToGroup(userId, username, groupId) {
+      if (!groupId) {
+        showMessage("Select a group first.");
+        return;
+      }
+
+      try {
+        clearMessage();
+        await window.EvalogotorApi.apiRequest(`/api/admin/users/${userId}/group`, {
+          method: "POST",
+          body: { group_id: groupId },
+        });
+        await loadUsers();
+        showMessage(`${username} moved successfully.`, "success");
+      } catch (error) {
+        showMessage(window.EvalogotorApi.getFriendlyErrorMessage(error));
+      }
+    }
+
+    async function loadDashboard() {
+      clearMessage();
+      try {
+        const meData = await window.EvalogotorApi.apiRequest("/api/auth/me");
+        if (!meData.user || !meData.user.is_admin) {
+          window.location.href = "account";
+          return;
+        }
+
+        currentAdmin = meData.user;
+        const existingSession = window.EvalogotorApi.getAuthSession();
+        if (existingSession && existingSession.token) {
+          window.EvalogotorApi.setAuthSession({
+            token: existingSession.token,
+            user: meData.user,
+          });
+        }
+        adminIdentity.textContent = currentAdmin.username;
+
+        await Promise.all([loadOverview(), loadReviews(), loadUsers()]);
+      } catch (error) {
+        const message = window.EvalogotorApi.getFriendlyErrorMessage(error);
+        if ((error.message || "").includes("401") || message === "Unauthorized") {
+          window.EvalogotorApi.clearAuthSession();
+          window.location.href = "login";
+          return;
+        }
+        if (message === "Forbidden") {
+          window.location.href = "account";
+          return;
+        }
+        showMessage(message);
+      }
+    }
+
+    async function reviewSubmission(submissionId, action) {
+      try {
+        clearMessage();
+        const notes = getNoteValue(submissionId);
+        const selectedTests = getSelectedReviewTests(submissionId);
+        const requestAction = action === "reject" ? "reject" : "approve";
+        await window.EvalogotorApi.apiRequest(`/api/admin/submissions/${submissionId}/review`, {
+          method: "POST",
+          body: {
+            action: requestAction,
+            notes,
+            selected_tests: action === "approve-selected" ? selectedTests : [],
+          },
+        });
+        await Promise.all([loadOverview(), loadReviews(), loadUsers()]);
+        const actionLabel = action === "reject"
+          ? "rejected"
+          : action === "approve-selected"
+            ? "partially approved"
+            : "approved";
+        showMessage(`Submission ${actionLabel} successfully.`, "success");
+      } catch (error) {
+        showMessage(window.EvalogotorApi.getFriendlyErrorMessage(error));
+      }
+    }
+
+    async function toggleAdmin(userId, shouldBeAdmin) {
+      const actionLabel = shouldBeAdmin ? "promote this user to admin" : "remove this user's admin access";
+      if (!confirm(`Are you sure you want to ${actionLabel}?`)) {
+        return;
+      }
+
+      try {
+        clearMessage();
+        await window.EvalogotorApi.apiRequest(`/api/admin/users/${userId}/admin`, {
+          method: "POST",
+          body: { is_admin: shouldBeAdmin },
+        });
+        await Promise.all([loadOverview(), loadUsers()]);
+        showMessage("User permissions updated.", "success");
+      } catch (error) {
+        showMessage(window.EvalogotorApi.getFriendlyErrorMessage(error));
+      }
+    }
+
+    async function deleteUser(userId, username) {
+      if (!confirm(`Delete ${username}? This also removes their submissions and saved sessions.`)) {
+        return;
+      }
+
+      try {
+        clearMessage();
+        await window.EvalogotorApi.apiRequest(`/api/admin/users/${userId}`, {
+          method: "DELETE",
+        });
+        await Promise.all([loadOverview(), loadUsers(), loadReviews()]);
+        showMessage("User deleted.", "success");
+      } catch (error) {
+        showMessage(window.EvalogotorApi.getFriendlyErrorMessage(error));
+      }
+    }
+
+    // Set password: an in-page window instead of prompt(), which browsers can block
+    // and which shows the password in plain text.
+    function setUserPassword(userId, username) {
+      const dialog = document.getElementById("passwordDialog");
+      const form = document.getElementById("passwordForm");
+      const status = document.getElementById("passwordStatus");
+      document.getElementById("passwordDialogUser").textContent = username;
+      form.reset();
+      form.dataset.userId = String(userId);
+      form.dataset.username = username;
+      status.textContent = "";
+      status.className = "text-sm";
+      document.getElementById("passwordSave").disabled = false;
+      dialog.showModal();
+      document.getElementById("passwordNew").focus();
+    }
+
+    async function submitPasswordForm(event) {
+      event.preventDefault();
+      const form = event.target;
+      const status = document.getElementById("passwordStatus");
+      const saveButton = document.getElementById("passwordSave");
+      const password = document.getElementById("passwordNew").value;
+      const repeat = document.getElementById("passwordRepeat").value;
+      const fail = (text) => {
+        status.textContent = text;
+        status.className = "text-sm text-red-600 dark:text-red-400";
+      };
+
+      if (password.length < 6) return fail("The password must be at least 6 characters long.");
+      if (password !== repeat) return fail("The two passwords are not the same.");
+
+      saveButton.disabled = true;
+      try {
+        await window.EvalogotorApi.apiRequest(`/api/admin/users/${form.dataset.userId}/password`, {
+          method: "POST",
+          body: { password },
+        });
+        form.reset();
+        status.textContent = `Password updated for ${form.dataset.username}. Their other logins were signed out.`;
+        status.className = "text-sm text-green-700 dark:text-green-400";
+      } catch (error) {
+        fail(window.EvalogotorApi.getFriendlyErrorMessage(error));
+      } finally {
+        saveButton.disabled = false;
+      }
+    }
+
+    document.getElementById("passwordForm").addEventListener("submit", submitPasswordForm);
+    document.getElementById("passwordCancel").addEventListener("click", () => {
+      document.getElementById("passwordDialog").close();
+    });
+
+    async function logout() {
+      try {
+        await window.EvalogotorApi.apiRequest("/api/auth/logout", { method: "POST" });
+      } catch (error) {
+        // Clear local session even if the server-side logout fails.
+      }
+      window.EvalogotorApi.clearAuthSession();
+      window.location.href = "login";
+    }
+
+    document.querySelectorAll(".review-filter").forEach((button) => {
+      button.addEventListener("click", async () => {
+        currentFilter = button.dataset.status;
+        await loadReviews();
+      });
+    });
+
+    document.getElementById("createGroupBtn").addEventListener("click", createGroup);
+    document.getElementById("reloadReviewsBtn").addEventListener("click", loadReviews);
+    document.getElementById("reloadUsersBtn").addEventListener("click", async () => {
+      await Promise.all([loadOverview(), loadUsers()]);
+    });
+
+    themeToggle.addEventListener("click", () => {
+      darkMode = !darkMode;
+      localStorage.setItem("theme", darkMode ? "dark" : "light");
+      applyTheme();
+    });
+
+    logoutBtn.addEventListener("click", logout);
+
+    const session = window.EvalogotorApi.getAuthSession();
+    if (!session || !session.token) {
+      window.location.href = "login";
+    } else {
+      applyTheme();
+      loadDashboard();
+    }
+  </script>
+</body>
+</html>
