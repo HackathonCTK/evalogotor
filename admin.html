@@ -71,12 +71,12 @@
             <h2 class="text-lg font-semibold">New password for <span id="passwordDialogUser"></span></h2>
             <label class="block text-sm">
               New password
-              <input id="passwordNew" type="password" autocomplete="new-password" minlength="6" required
+              <input id="passwordNew" type="password" autocomplete="new-password" minlength="8" required
                 class="mt-1 w-full rounded-xl border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-600" />
             </label>
             <label class="block text-sm">
               Type it again
-              <input id="passwordRepeat" type="password" autocomplete="new-password" minlength="6" required
+              <input id="passwordRepeat" type="password" autocomplete="new-password" minlength="8" required
                 class="mt-1 w-full rounded-xl border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-600" />
             </label>
             <p id="passwordStatus" class="text-sm" role="status"></p>
@@ -898,7 +898,7 @@
         status.className = "text-sm text-red-600 dark:text-red-400";
       };
 
-      if (password.length < 6) return fail("The password must be at least 6 characters long.");
+      if (password.length < 8) return fail("The password must be at least 8 characters long.");
       if (password !== repeat) return fail("The two passwords are not the same.");
 
       saveButton.disabled = true;
