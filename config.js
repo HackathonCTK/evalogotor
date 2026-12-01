@@ -3,5 +3,5 @@
 // Cloudflare tunnel hostname), e.g. "https://api.example.com".
 // Leave it empty while testing locally - the site then uses http://127.0.0.1:5000.
 window.EVALOGOTOR_CONFIG = {
-  apiUrl: "https://restrictions-indicates-dash-christine.trycloudflare.com"
+  apiUrl: "https://lists-fewer-liz-board.trycloudflare.com"
 };
